@@ -5,7 +5,7 @@ import * as errors from "../../errors/index.js";
 import type * as A11yfy from "../index.js";
 
 export class PaymentRequiredError extends errors.A11yfyError {
-    constructor(body: A11yfy.ApiError, rawResponse?: core.RawResponse) {
+    constructor(body: A11yfy.InsufficientCreditsError, rawResponse?: core.RawResponse) {
         super({
             message: "PaymentRequiredError",
             statusCode: 402,

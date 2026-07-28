@@ -7,6 +7,7 @@ from ..core.request_options import RequestOptions
 from ..types.balance_response import BalanceResponse
 from ..types.usage_response import UsageResponse
 from .raw_client import AsyncRawBillingClient, RawBillingClient
+from .types.get_usage_request_include import GetUsageRequestInclude
 
 
 class BillingClient:
@@ -51,12 +52,20 @@ class BillingClient:
         _response = self._raw_client.get_balance(request_options=request_options)
         return _response.data
 
-    def get_usage(self, *, request_options: typing.Optional[RequestOptions] = None) -> UsageResponse:
+    def get_usage(
+        self,
+        *,
+        include: typing.Optional[GetUsageRequestInclude] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UsageResponse:
         """
-        Returns the list of past jobs with credit consumption and timestamps.
+        Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 
         Parameters
         ----------
+        include : typing.Optional[GetUsageRequestInclude]
+            Set to 'children' to include jobs of child organizations (parent keys only; ignored for organizations without children).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -74,7 +83,7 @@ class BillingClient:
         )
         client.billing.get_usage()
         """
-        _response = self._raw_client.get_usage(request_options=request_options)
+        _response = self._raw_client.get_usage(include=include, request_options=request_options)
         return _response.data
 
 
@@ -128,12 +137,20 @@ class AsyncBillingClient:
         _response = await self._raw_client.get_balance(request_options=request_options)
         return _response.data
 
-    async def get_usage(self, *, request_options: typing.Optional[RequestOptions] = None) -> UsageResponse:
+    async def get_usage(
+        self,
+        *,
+        include: typing.Optional[GetUsageRequestInclude] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UsageResponse:
         """
-        Returns the list of past jobs with credit consumption and timestamps.
+        Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 
         Parameters
         ----------
+        include : typing.Optional[GetUsageRequestInclude]
+            Set to 'children' to include jobs of child organizations (parent keys only; ignored for organizations without children).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -159,5 +176,5 @@ class AsyncBillingClient:
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.get_usage(request_options=request_options)
+        _response = await self._raw_client.get_usage(include=include, request_options=request_options)
         return _response.data

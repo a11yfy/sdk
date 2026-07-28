@@ -13,6 +13,7 @@ from ..errors.unauthorized_error import UnauthorizedError
 from ..types.api_error import ApiError as types_api_error_ApiError
 from ..types.balance_response import BalanceResponse
 from ..types.usage_response import UsageResponse
+from .types.get_usage_request_include import GetUsageRequestInclude
 from pydantic import ValidationError
 
 
@@ -74,12 +75,20 @@ class RawBillingClient:
             status_code=_response.status_code, headers=dict(_response.headers), body=_response_json
         )
 
-    def get_usage(self, *, request_options: typing.Optional[RequestOptions] = None) -> HttpResponse[UsageResponse]:
+    def get_usage(
+        self,
+        *,
+        include: typing.Optional[GetUsageRequestInclude] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[UsageResponse]:
         """
-        Returns the list of past jobs with credit consumption and timestamps.
+        Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 
         Parameters
         ----------
+        include : typing.Optional[GetUsageRequestInclude]
+            Set to 'children' to include jobs of child organizations (parent keys only; ignored for organizations without children).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -91,6 +100,9 @@ class RawBillingClient:
         _response = self._client_wrapper.httpx_client.request(
             "v1/usage",
             method="GET",
+            params={
+                "include": include,
+            },
             request_options=request_options,
         )
         try:
@@ -189,13 +201,19 @@ class AsyncRawBillingClient:
         )
 
     async def get_usage(
-        self, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        *,
+        include: typing.Optional[GetUsageRequestInclude] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[UsageResponse]:
         """
-        Returns the list of past jobs with credit consumption and timestamps.
+        Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 
         Parameters
         ----------
+        include : typing.Optional[GetUsageRequestInclude]
+            Set to 'children' to include jobs of child organizations (parent keys only; ignored for organizations without children).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -207,6 +225,9 @@ class AsyncRawBillingClient:
         _response = await self._client_wrapper.httpx_client.request(
             "v1/usage",
             method="GET",
+            params={
+                "include": include,
+            },
             request_options=request_options,
         )
         try:

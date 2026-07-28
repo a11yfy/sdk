@@ -394,7 +394,7 @@ client.billing.get_balance()
 </dl>
 </details>
 
-<details><summary><code>client.billing.<a href="src/a11yfy/billing/client.py">get_usage</a>() -> UsageResponse</code></summary>
+<details><summary><code>client.billing.<a href="src/a11yfy/billing/client.py">get_usage</a>(...) -> UsageResponse</code></summary>
 <dl>
 <dd>
 
@@ -406,7 +406,7 @@ client.billing.get_balance()
 <dl>
 <dd>
 
-Returns the list of past jobs with credit consumption and timestamps.
+Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 </dd>
 </dl>
 </dd>
@@ -441,6 +441,14 @@ client.billing.get_usage()
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**include:** `typing.Optional[GetUsageRequestInclude]` — Set to 'children' to include jobs of child organizations (parent keys only; ignored for organizations without children).
+    
+</dd>
+</dl>
 
 <dl>
 <dd>

@@ -2,6 +2,7 @@ export * from "./ApiError.js";
 export * from "./BalanceResponse.js";
 export * from "./CertificateInfo.js";
 export * from "./CertificateListResponse.js";
+export * from "./InsufficientCreditsError.js";
 export * from "./JobAcceptedResponse.js";
 export * from "./JobAlreadyValidResponse.js";
 export * from "./JobListItem.js";

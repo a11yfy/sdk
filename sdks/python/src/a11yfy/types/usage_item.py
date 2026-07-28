@@ -29,4 +29,14 @@ class UsageItem(UniversalBaseModel):
     Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant).
     """
 
+    org_id: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Organization that submitted the job. Present only when `include=children` was requested (multi-org hierarchy).
+    """
+
+    org_name: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Name of the organization that submitted the job. Present only when `include=children` was requested.
+    """
+
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

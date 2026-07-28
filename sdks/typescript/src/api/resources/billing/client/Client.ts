@@ -86,8 +86,9 @@ export class BillingClient {
     }
 
     /**
-     * Returns the list of past jobs with credit consumption and timestamps.
+     * Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
      *
+     * @param {A11yfy.GetUsageRequest} request
      * @param {BillingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link A11yfy.UnauthorizedError}
@@ -95,13 +96,21 @@ export class BillingClient {
      * @example
      *     await client.billing.getUsage()
      */
-    public getUsage(requestOptions?: BillingClient.RequestOptions): core.HttpResponsePromise<A11yfy.UsageResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__getUsage(requestOptions));
+    public getUsage(
+        request: A11yfy.GetUsageRequest = {},
+        requestOptions?: BillingClient.RequestOptions,
+    ): core.HttpResponsePromise<A11yfy.UsageResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getUsage(request, requestOptions));
     }
 
     private async __getUsage(
+        request: A11yfy.GetUsageRequest = {},
         requestOptions?: BillingClient.RequestOptions,
     ): Promise<core.WithRawResponse<A11yfy.UsageResponse>> {
+        const { include } = request;
+        const _queryParams: Record<string, unknown> = {
+            include: include != null ? include : undefined,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -117,7 +126,11 @@ export class BillingClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

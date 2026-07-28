@@ -46,11 +46,11 @@
         }
       },
       "InsufficientCredits": {
-        "description": "Not enough credits to process the job",
+        "description": "Not enough credits to process the job ('insufficient_credits_api'), or the parent-assigned delegated credit limit is exhausted ('delegated_limit_reached' — the key owner cannot top up; the parent organization controls the limit).",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/ApiError"
+              "$ref": "#/components/schemas/InsufficientCreditsError"
             }
           }
         }
@@ -122,6 +122,49 @@
         "required": [
           "code",
           "message"
+        ]
+      },
+      "InsufficientCreditsError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Error code: 'insufficient_credits_api' when the organization's credit balance is insufficient, or 'delegated_limit_reached' when the parent-assigned per-client delegated limit is exhausted (the key owner cannot top up in this case — the parent organization controls the limit).",
+            "example": "insufficient_credits_api"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message (English)"
+          },
+          "required": {
+            "type": "integer",
+            "description": "Credits required for the requested operation"
+          },
+          "available": {
+            "type": "integer",
+            "description": "Credits currently available to this key"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "The parent-assigned per-client credit limit (delegated_limit_reached only)"
+          },
+          "limit_used": {
+            "type": "integer",
+            "description": "Credits already used (consumed + reserved) against the limit in the current period (delegated_limit_reached only)"
+          },
+          "billing_org_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the parent organization controlling the limit (delegated_limit_reached only)"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "required",
+          "available"
         ]
       },
       "JobAlreadyValidResponse": {
@@ -528,6 +571,17 @@
               "noop"
             ],
             "description": "Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant)."
+          },
+          "org_id": {
+            "type": "string",
+            "description": "Organization that submitted the job. Present only when `include=children` was requested (multi-org hierarchy)."
+          },
+          "org_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the organization that submitted the job. Present only when `include=children` was requested."
           }
         },
         "required": [
@@ -977,13 +1031,28 @@
       "get": {
         "operationId": "getUsage",
         "summary": "Get usage history",
-        "description": "Returns the list of past jobs with credit consumption and timestamps.",
+        "description": "Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).",
         "tags": [
           "Billing"
         ],
         "security": [
           {
             "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "children"
+              ],
+              "description": "Set to 'children' to include jobs of child organizations (parent keys only; ignored for organizations without children)."
+            },
+            "required": false,
+            "description": "Set to 'children' to include jobs of child organizations (parent keys only; ignored for organizations without children).",
+            "name": "include",
+            "in": "query"
           }
         ],
         "responses": {

@@ -11,6 +11,7 @@ if typing.TYPE_CHECKING:
     from .certificate_info import CertificateInfo
     from .certificate_info_treatment import CertificateInfoTreatment
     from .certificate_list_response import CertificateListResponse
+    from .insufficient_credits_error import InsufficientCreditsError
     from .job_accepted_response import JobAcceptedResponse
     from .job_accepted_response_status import JobAcceptedResponseStatus
     from .job_accepted_response_webhook import JobAcceptedResponseWebhook
@@ -38,6 +39,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CertificateInfo": ".certificate_info",
     "CertificateInfoTreatment": ".certificate_info_treatment",
     "CertificateListResponse": ".certificate_list_response",
+    "InsufficientCreditsError": ".insufficient_credits_error",
     "JobAcceptedResponse": ".job_accepted_response",
     "JobAcceptedResponseStatus": ".job_accepted_response_status",
     "JobAcceptedResponseWebhook": ".job_accepted_response_webhook",
@@ -89,6 +91,7 @@ __all__ = [
     "CertificateInfo",
     "CertificateInfoTreatment",
     "CertificateListResponse",
+    "InsufficientCreditsError",
     "JobAcceptedResponse",
     "JobAcceptedResponseStatus",
     "JobAcceptedResponseWebhook",

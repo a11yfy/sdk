@@ -22,6 +22,7 @@ from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..types.api_error import ApiError as types_api_error_ApiError
+from ..types.insufficient_credits_error import InsufficientCreditsError
 from ..types.job_already_valid_response import JobAlreadyValidResponse
 from ..types.job_list_response import JobListResponse
 from ..types.job_result_response import JobResultResponse
@@ -208,9 +209,9 @@ class RawJobsClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        types_api_error_ApiError,
+                        InsufficientCreditsError,
                         parse_obj_as(
-                            type_=types_api_error_ApiError,  # type: ignore
+                            type_=InsufficientCreditsError,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -621,9 +622,9 @@ class AsyncRawJobsClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        types_api_error_ApiError,
+                        InsufficientCreditsError,
                         parse_obj_as(
-                            type_=types_api_error_ApiError,  # type: ignore
+                            type_=InsufficientCreditsError,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

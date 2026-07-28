@@ -9,6 +9,10 @@ export interface UsageItem {
     created_at: string;
     /** Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
     treatment?: UsageItem.Treatment | undefined;
+    /** Organization that submitted the job. Present only when `include=children` was requested (multi-org hierarchy). */
+    org_id?: string | undefined;
+    /** Name of the organization that submitted the job. Present only when `include=children` was requested. */
+    org_name?: (string | null) | undefined;
 }
 
 export namespace UsageItem {

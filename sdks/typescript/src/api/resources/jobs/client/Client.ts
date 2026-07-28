@@ -188,7 +188,7 @@ export class JobsClient {
                     throw new A11yfy.UnauthorizedError(_response.error.body as A11yfy.ApiError, _response.rawResponse);
                 case 402:
                     throw new A11yfy.PaymentRequiredError(
-                        _response.error.body as A11yfy.ApiError,
+                        _response.error.body as A11yfy.InsufficientCreditsError,
                         _response.rawResponse,
                     );
                 case 404:

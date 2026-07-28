@@ -1,6 +1,6 @@
 {
     "name": "@a11yfy/sdk",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Official Node.js SDK for the a11yfy PDF accessibility remediation API",
     "license": "MIT",
     "homepage": "https://a11yfy.com",

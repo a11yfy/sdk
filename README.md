@@ -117,6 +117,52 @@ const certs  = await client.certificates.findCertificates({ job_id: job.job_id }
 const balance = await client.billing.getBalance();
 ```
 
+## Credits, delegated allowances and the 402 error
+
+Organizations under a parent (agency / developer program) spend a **delegated
+credit allowance** instead of their own balance — `get_balance()` then carries
+`delegated: true` plus `limit`, `limit_used` and `billing_org_name`.
+
+When a job can't be funded, the API responds `402` with a typed body. Check
+its `code` before suggesting a top-up — a delegated client **cannot** buy
+credits; only the parent organization can raise the limit:
+
+```python
+from a11yfy.errors import PaymentRequiredError
+
+try:
+    job = client.jobs.create_job(file=("doc.pdf", pdf_bytes))
+except PaymentRequiredError as e:
+    if e.body.code == "delegated_limit_reached":
+        print(f"Allowance exhausted ({e.body.limit_used}/{e.body.limit}), "
+              f"managed by {e.body.billing_org_name}")
+    else:  # insufficient_credits_api
+        print(f"Top up needed: {e.body.available}/{e.body.required} credits")
+```
+
+```ts
+import { A11yfy } from "@a11yfy/sdk";
+
+try {
+  await client.jobs.createJob({ file });
+} catch (err) {
+  if (err instanceof A11yfy.PaymentRequiredError) {
+    const body = err.body as A11yfy.InsufficientCreditsError;
+    if (body.code === "delegated_limit_reached") notifyParent(body.billing_org_name);
+    else promptTopUp();
+  }
+}
+```
+
+Parent organization keys can also pull their clients' consumption in one call
+— each item is annotated with the submitting organization:
+
+```python
+usage = client.billing.get_usage(include="children")
+for item in usage.items:
+    print(item.org_name, item.credits_used)
+```
+
 ## Compliance certificates
 
 Every remediated PDF that passes machine validation gets an **immutable,

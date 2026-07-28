@@ -12,6 +12,7 @@ if typing.TYPE_CHECKING:
         CertificateInfo,
         CertificateInfoTreatment,
         CertificateListResponse,
+        InsufficientCreditsError,
         JobAcceptedResponse,
         JobAcceptedResponseStatus,
         JobAcceptedResponseWebhook,
@@ -48,6 +49,7 @@ if typing.TYPE_CHECKING:
     )
     from . import billing, certificates, jobs
     from ._default_clients import DefaultAioHttpClient, DefaultAsyncHttpxClient
+    from .billing import GetUsageRequestInclude
     from .client import AsyncBaseA11yfy, BaseA11yfy
     from .custom_client import A11yfy, AsyncA11yfy, JobFailedError, RemediationTimeoutError
     from .environment import BaseA11yfyEnvironment
@@ -70,6 +72,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ContentTooLargeError": ".errors",
     "DefaultAioHttpClient": "._default_clients",
     "DefaultAsyncHttpxClient": "._default_clients",
+    "GetUsageRequestInclude": ".billing",
+    "InsufficientCreditsError": ".types",
     "JobAcceptedResponse": ".types",
     "JobAcceptedResponseStatus": ".types",
     "JobAcceptedResponseWebhook": ".types",
@@ -147,6 +151,8 @@ __all__ = [
     "ContentTooLargeError",
     "DefaultAioHttpClient",
     "DefaultAsyncHttpxClient",
+    "GetUsageRequestInclude",
+    "InsufficientCreditsError",
     "JobAcceptedResponse",
     "JobAcceptedResponseStatus",
     "JobAcceptedResponseWebhook",
