@@ -9,17 +9,37 @@ from ..core.pydantic_utilities import UniversalBaseModel
 class BalanceResponse(UniversalBaseModel):
     credits: int = pydantic.Field()
     """
-    Total available credit balance
+    Total available credit balance. BREAKING-ish change (multi-org hierarchy): for an API key of a delegated client organization this is the REMAINING delegated allowance, not a bucket sum.
     """
 
     subscription: int = pydantic.Field()
     """
-    Credits from active subscriptions
+    Credits from active subscriptions. For a delegated key this equals `credits` (invariant `subscription + one_time == credits` is preserved).
     """
 
     one_time: int = pydantic.Field()
     """
-    Credits from one-time purchases
+    Credits from one-time purchases. Always 0 for a delegated key.
+    """
+
+    delegated: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Present and true when the organization consumes a parent (developer/agency) allowance. Absent for standalone organizations.
+    """
+
+    billing_org_name: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Name of the parent organization funding the allowance (delegated keys only).
+    """
+
+    limit: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Per-client credit limit set by the parent organization (delegated keys only). A limit is always required for delegated allowances; treat null defensively as "limit unknown".
+    """
+
+    limit_used: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Credits already used (consumed + reserved) against the limit in the current period (delegated keys only).
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)
