@@ -4,22 +4,24 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import UniversalBaseModel
+from .balance_response_credits_per_page import BalanceResponseCreditsPerPage
+from .balance_response_job_updates_item import BalanceResponseJobUpdatesItem
 
 
 class BalanceResponse(UniversalBaseModel):
     credits: int = pydantic.Field()
     """
-    Total available credit balance. BREAKING-ish change (multi-org hierarchy): for an API key of a delegated client organization this is the REMAINING delegated allowance, not a bucket sum.
+    Total pages available, 1 credit = 1 page. BREAKING-ish change (multi-org hierarchy): for an API key of a delegated client organization this is the REMAINING delegated allowance, not a bucket sum.
     """
 
     subscription: int = pydantic.Field()
     """
-    Credits from active subscriptions. For a delegated key this equals `credits` (invariant `subscription + one_time == credits` is preserved).
+    Pages from active subscriptions. For a delegated key this equals `credits` (invariant `subscription + one_time == credits` is preserved).
     """
 
     one_time: int = pydantic.Field()
     """
-    Credits from one-time purchases. Always 0 for a delegated key.
+    Pages from one-time purchases. Always 0 for a delegated key.
     """
 
     delegated: typing.Optional[bool] = pydantic.Field(default=None)
@@ -34,12 +36,22 @@ class BalanceResponse(UniversalBaseModel):
 
     limit: typing.Optional[int] = pydantic.Field(default=None)
     """
-    Per-client credit limit set by the parent organization (delegated keys only). A limit is always required for delegated allowances; treat null defensively as "limit unknown".
+    Per-client page limit set by the parent organization (delegated keys only). A limit is always required for delegated allowances; treat null defensively as "limit unknown".
     """
 
     limit_used: typing.Optional[int] = pydantic.Field(default=None)
     """
-    Credits already used (consumed + reserved) against the limit in the current period (delegated keys only).
+    Pages already used (consumed + reserved) against the limit in the current period (delegated keys only).
+    """
+
+    credits_per_page: typing.Optional[BalanceResponseCreditsPerPage] = pydantic.Field(default=None)
+    """
+    How many pages of the balance one document page uses, for estimates. Currently 1 for both. The binding quote is computed per document.
+    """
+
+    job_updates: typing.Optional[typing.List[BalanceResponseJobUpdatesItem]] = pydantic.Field(default=None)
+    """
+    Jobs of the last 30 days that had failed but have a result now. Fetch it with GET /v1/jobs/{id}/result. Absent when there are none.
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

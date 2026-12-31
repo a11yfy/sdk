@@ -106,7 +106,7 @@ export class JobsClient {
 
     /**
      * Single call that launches the full remediation pipeline:
-     * diagnostics → credit reservation → processing.
+     * diagnostics → page reservation → processing.
      * Returns a `job_id` immediately for status polling.
      *
      * @param {A11yfy.CreateJobRequest} request
@@ -301,7 +301,7 @@ export class JobsClient {
     }
 
     /**
-     * Returns the completed job result: output URL, credits consumed,
+     * Returns the completed job result: output URL, pages used,
      * pre/post remediation diagnostics.
      *
      * @param {A11yfy.GetJobResultRequest} request

@@ -16,7 +16,7 @@ export declare namespace BillingClient {
 }
 
 /**
- * Credit balance and usage
+ * Page balance and usage
  */
 export class BillingClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<BillingClient.Options>;
@@ -26,8 +26,8 @@ export class BillingClient {
     }
 
     /**
-     * Returns the organization's current credit balance with breakdown:
-     * subscription credits, one-time purchase credits, and total.
+     * Returns the organization's current page balance with breakdown (1 credit = 1 page):
+     * subscription pages, one-time purchase pages, and total.
      *
      * @param {BillingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -86,7 +86,7 @@ export class BillingClient {
     }
 
     /**
-     * Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
+     * Returns the list of past jobs with the pages they used and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
      *
      * @param {A11yfy.GetUsageRequest} request
      * @param {BillingClient.RequestOptions} requestOptions - Request-specific configuration.

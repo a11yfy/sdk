@@ -135,7 +135,7 @@ class RawJobsClient:
     ) -> HttpResponse[JobAlreadyValidResponse]:
         """
         Single call that launches the full remediation pipeline:
-        diagnostics → credit reservation → processing.
+        diagnostics → page reservation → processing.
         Returns a `job_id` immediately for status polling.
 
         Parameters
@@ -155,7 +155,7 @@ class RawJobsClient:
         Returns
         -------
         HttpResponse[JobAlreadyValidResponse]
-            Document already compliant — no processing started, no credits consumed. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
+            Document already compliant — no processing started, no pages used. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
         """
         _response = self._client_wrapper.httpx_client.request(
             "v1/jobs",
@@ -380,7 +380,7 @@ class RawJobsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[JobResultResponse]:
         """
-        Returns the completed job result: output URL, credits consumed,
+        Returns the completed job result: output URL, pages used,
         pre/post remediation diagnostics.
 
         Parameters
@@ -548,7 +548,7 @@ class AsyncRawJobsClient:
     ) -> AsyncHttpResponse[JobAlreadyValidResponse]:
         """
         Single call that launches the full remediation pipeline:
-        diagnostics → credit reservation → processing.
+        diagnostics → page reservation → processing.
         Returns a `job_id` immediately for status polling.
 
         Parameters
@@ -568,7 +568,7 @@ class AsyncRawJobsClient:
         Returns
         -------
         AsyncHttpResponse[JobAlreadyValidResponse]
-            Document already compliant — no processing started, no credits consumed. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
+            Document already compliant — no processing started, no pages used. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
         """
         _response = await self._client_wrapper.httpx_client.request(
             "v1/jobs",
@@ -793,7 +793,7 @@ class AsyncRawJobsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[JobResultResponse]:
         """
-        Returns the completed job result: output URL, credits consumed,
+        Returns the completed job result: output URL, pages used,
         pre/post remediation diagnostics.
 
         Parameters

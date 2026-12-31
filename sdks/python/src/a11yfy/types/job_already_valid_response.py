@@ -21,7 +21,7 @@ class JobAlreadyValidResponse(UniversalBaseModel):
 
     already_valid: bool = pydantic.Field()
     """
-    The uploaded PDF was already PDF/UA compliant; nothing was modified and no credits were consumed
+    The uploaded PDF was already PDF/UA compliant; nothing was modified and no pages were used
     """
 
     created_at: dt.datetime = pydantic.Field()

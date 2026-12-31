@@ -1,6 +1,6 @@
 [project]
 name = "a11yfy"
-version = "0.3.0"
+version = "0.4.0"
 description = "Official Python SDK for the a11yfy PDF accessibility remediation API"
 readme = "README.md"
 license = "MIT"

@@ -32,7 +32,7 @@ aren't. a11yfy fixes them automatically:
 - ✅ **Machine-validated** — every output is checked with veraPDF before you get it
 - 📜 **Compliance certificate** — Ed25519-signed, publicly verifiable proof for audits
 - 🔌 **Built for your backend** — drop PDF accessibility into your own document workflow with a few lines of code
-- 🆓 **Already compliant? Free.** — compliant PDFs are detected up front and returned without consuming credits
+- 🆓 **Already compliant? Free.** — compliant PDFs are detected up front and returned without using any pages of your balance
 
 ## Packages
 
@@ -117,7 +117,26 @@ const certs  = await client.certificates.findCertificates({ job_id: job.job_id }
 const balance = await client.billing.getBalance();
 ```
 
+## Data region
+
+Every organization has a data region, the EU or the US. It is chosen in the
+a11yfy web app, and it applies to documents uploaded from then on. The SDK uses
+the same base URL for both. Job status and result responses tell you where a
+document is stored and processed:
+
+```python
+result = client.jobs.get_job_result(job_id)
+print(result.data_region)  # "eu" or "us"
+```
+
+```ts
+const result = await client.jobs.getJobResult({ id: jobId });
+console.log(result.data_region); // "eu" or "us"
+```
+
 ## Credits, delegated allowances and the 402 error
+
+One credit pays for one page.
 
 Organizations under a parent (agency / developer program) spend a **delegated
 credit allowance** instead of their own balance — `get_balance()` then carries

@@ -3,6 +3,6 @@
 import type * as A11yfy from "../index.js";
 
 export interface UsageResponse {
-    /** List of past jobs with credit consumption */
+    /** List of past jobs with the pages they used */
     items: A11yfy.UsageItem[];
 }

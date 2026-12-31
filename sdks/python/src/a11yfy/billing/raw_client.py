@@ -23,8 +23,8 @@ class RawBillingClient:
 
     def get_balance(self, *, request_options: typing.Optional[RequestOptions] = None) -> HttpResponse[BalanceResponse]:
         """
-        Returns the organization's current credit balance with breakdown:
-        subscription credits, one-time purchase credits, and total.
+        Returns the organization's current page balance with breakdown (1 credit = 1 page):
+        subscription pages, one-time purchase pages, and total.
 
         Parameters
         ----------
@@ -82,7 +82,7 @@ class RawBillingClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[UsageResponse]:
         """
-        Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
+        Returns the list of past jobs with the pages they used and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 
         Parameters
         ----------
@@ -148,8 +148,8 @@ class AsyncRawBillingClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[BalanceResponse]:
         """
-        Returns the organization's current credit balance with breakdown:
-        subscription credits, one-time purchase credits, and total.
+        Returns the organization's current page balance with breakdown (1 credit = 1 page):
+        subscription pages, one-time purchase pages, and total.
 
         Parameters
         ----------
@@ -207,7 +207,7 @@ class AsyncRawBillingClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[UsageResponse]:
         """
-        Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
+        Returns the list of past jobs with the pages they used and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 
         Parameters
         ----------

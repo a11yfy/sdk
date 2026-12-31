@@ -3,11 +3,11 @@
 export interface UsageItem {
     /** Job identifier */
     job_id: string;
-    /** Credits consumed by this job */
+    /** Pages used by this job, 1 credit = 1 page */
     credits_used: number;
     /** Job creation timestamp */
     created_at: string;
-    /** Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
+    /** Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
     treatment?: UsageItem.Treatment | undefined;
     /** Organization that submitted the job. Present only when `include=children` was requested (multi-org hierarchy). */
     org_id?: string | undefined;
@@ -16,7 +16,7 @@ export interface UsageItem {
 }
 
 export namespace UsageItem {
-    /** Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
+    /** Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
     export const Treatment = {
         Technical: "technical",
         Full: "full",

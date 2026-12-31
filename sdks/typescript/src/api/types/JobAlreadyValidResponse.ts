@@ -5,7 +5,7 @@ export interface JobAlreadyValidResponse {
     job_id: string;
     /** Always 'done' — the job is terminal immediately */
     status: JobAlreadyValidResponse.Status;
-    /** The uploaded PDF was already PDF/UA compliant; nothing was modified and no credits were consumed */
+    /** The uploaded PDF was already PDF/UA compliant; nothing was modified and no pages were used */
     already_valid: boolean;
     /** ISO 8601 creation timestamp */
     created_at: string;

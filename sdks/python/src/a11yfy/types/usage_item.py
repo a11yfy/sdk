@@ -16,7 +16,7 @@ class UsageItem(UniversalBaseModel):
 
     credits_used: int = pydantic.Field()
     """
-    Credits consumed by this job
+    Pages used by this job, 1 credit = 1 page
     """
 
     created_at: dt.datetime = pydantic.Field()
@@ -26,7 +26,7 @@ class UsageItem(UniversalBaseModel):
 
     treatment: typing.Optional[UsageItemTreatment] = pydantic.Field(default=None)
     """
-    Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant).
+    Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant).
     """
 
     org_id: typing.Optional[str] = pydantic.Field(default=None)

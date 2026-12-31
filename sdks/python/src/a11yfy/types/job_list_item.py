@@ -32,12 +32,12 @@ class JobListItem(UniversalBaseModel):
 
     credits_used: typing.Optional[int] = pydantic.Field(default=None)
     """
-    Credits consumed (null until quoted)
+    Pages used, 1 credit = 1 page (null until quoted)
     """
 
     treatment: typing.Optional[JobListItemTreatment] = pydantic.Field(default=None)
     """
-    Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant).
+    Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant).
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

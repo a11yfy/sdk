@@ -5,10 +5,12 @@ export interface JobStatusResponse {
     job_id: string;
     /** Current job status. 'partial' is terminal: some documents of the job succeeded, others failed. */
     status: JobStatusResponse.Status;
-    /** Credits consumed (null until done) */
+    /** Pages used, 1 credit = 1 page (null until done) */
     credits_used: number | null;
     /** Error details if status is "failed" */
     error?: (JobStatusResponse.Error_ | null) | undefined;
+    /** Where the document of this job is stored and processed. Set by the data region of the organization at upload time. */
+    data_region: JobStatusResponse.DataRegion;
 }
 
 export namespace JobStatusResponse {
@@ -29,4 +31,11 @@ export namespace JobStatusResponse {
         code: string;
         message: string;
     }
+
+    /** Where the document of this job is stored and processed. Set by the data region of the organization at upload time. */
+    export const DataRegion = {
+        Eu: "eu",
+        Us: "us",
+    } as const;
+    export type DataRegion = (typeof DataRegion)[keyof typeof DataRegion];
 }

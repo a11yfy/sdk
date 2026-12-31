@@ -102,7 +102,7 @@ client.jobs.list_jobs()
 <dd>
 
 Single call that launches the full remediation pipeline:
-diagnostics → credit reservation → processing.
+diagnostics → page reservation → processing.
 Returns a `job_id` immediately for status polling.
 </dd>
 </dl>
@@ -267,7 +267,7 @@ client.jobs.get_job(
 <dl>
 <dd>
 
-Returns the completed job result: output URL, credits consumed,
+Returns the completed job result: output URL, pages used,
 pre/post remediation diagnostics.
 </dd>
 </dl>
@@ -342,8 +342,8 @@ client.jobs.get_job_result(
 <dl>
 <dd>
 
-Returns the organization's current credit balance with breakdown:
-subscription credits, one-time purchase credits, and total.
+Returns the organization's current page balance with breakdown (1 credit = 1 page):
+subscription pages, one-time purchase pages, and total.
 </dd>
 </dl>
 </dd>
@@ -406,7 +406,7 @@ client.billing.get_balance()
 <dl>
 <dd>
 
-Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
+Returns the list of past jobs with the pages they used and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).
 </dd>
 </dl>
 </dd>

@@ -23,7 +23,7 @@
     },
     {
       "name": "Billing",
-      "description": "Credit balance and usage"
+      "description": "Page balance and usage"
     }
   ],
   "components": {
@@ -46,7 +46,7 @@
         }
       },
       "InsufficientCredits": {
-        "description": "Not enough credits to process the job ('insufficient_credits_api'), or the parent-assigned delegated credit limit is exhausted ('delegated_limit_reached' — the key owner cannot top up; the parent organization controls the limit).",
+        "description": "Not enough pages to process the job ('insufficient_credits_api'), or the parent-assigned delegated page limit is exhausted ('delegated_limit_reached' — the key owner cannot top up; the parent organization controls the limit).",
         "content": {
           "application/json": {
             "schema": {
@@ -129,7 +129,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Error code: 'insufficient_credits_api' when the organization's credit balance is insufficient, or 'delegated_limit_reached' when the parent-assigned per-client delegated limit is exhausted (the key owner cannot top up in this case — the parent organization controls the limit).",
+            "description": "Error code: 'insufficient_credits_api' when the organization's page balance is insufficient, or 'delegated_limit_reached' when the parent-assigned per-client delegated limit is exhausted (the key owner cannot top up in this case — the parent organization controls the limit).",
             "example": "insufficient_credits_api"
           },
           "message": {
@@ -138,19 +138,19 @@
           },
           "required": {
             "type": "integer",
-            "description": "Credits required for the requested operation"
+            "description": "Pages required for the requested operation"
           },
           "available": {
             "type": "integer",
-            "description": "Credits currently available to this key"
+            "description": "Pages currently available to this key"
           },
           "limit": {
             "type": "integer",
-            "description": "The parent-assigned per-client credit limit (delegated_limit_reached only)"
+            "description": "The parent-assigned per-client page limit (delegated_limit_reached only)"
           },
           "limit_used": {
             "type": "integer",
-            "description": "Credits already used (consumed + reserved) against the limit in the current period (delegated_limit_reached only)"
+            "description": "Pages already used (consumed + reserved) against the limit in the current period (delegated_limit_reached only)"
           },
           "billing_org_name": {
             "type": [
@@ -187,7 +187,7 @@
             "enum": [
               true
             ],
-            "description": "The uploaded PDF was already PDF/UA compliant; nothing was modified and no credits were consumed"
+            "description": "The uploaded PDF was already PDF/UA compliant; nothing was modified and no pages were used"
           },
           "created_at": {
             "type": "string",
@@ -309,7 +309,7 @@
               "integer",
               "null"
             ],
-            "description": "Credits consumed (null until quoted)"
+            "description": "Pages used, 1 credit = 1 page (null until quoted)"
           },
           "treatment": {
             "type": "string",
@@ -318,7 +318,7 @@
               "full",
               "noop"
             ],
-            "description": "Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant)."
+            "description": "Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant)."
           }
         },
         "required": [
@@ -354,7 +354,7 @@
               "integer",
               "null"
             ],
-            "description": "Credits consumed (null until done)"
+            "description": "Pages used, 1 credit = 1 page (null until done)"
           },
           "error": {
             "type": [
@@ -374,12 +374,21 @@
               "message"
             ],
             "description": "Error details if status is \"failed\""
+          },
+          "data_region": {
+            "type": "string",
+            "enum": [
+              "eu",
+              "us"
+            ],
+            "description": "Where the document of this job is stored and processed. Set by the data region of the organization at upload time."
           }
         },
         "required": [
           "job_id",
           "status",
-          "credits_used"
+          "credits_used",
+          "data_region"
         ]
       },
       "JobResultResponse": {
@@ -403,7 +412,7 @@
           },
           "credits_used": {
             "type": "integer",
-            "description": "Actual credits consumed"
+            "description": "Pages actually used, 1 credit = 1 page"
           },
           "treatment": {
             "type": "string",
@@ -412,11 +421,15 @@
               "full",
               "noop"
             ],
-            "description": "Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant)."
+            "description": "Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant)."
           },
           "already_valid": {
             "type": "boolean",
-            "description": "Present and true only when the uploaded PDF was already PDF/UA compliant (treatment 'noop'): no credits were consumed and output_url is null."
+            "description": "Present and true only when the uploaded PDF was already PDF/UA compliant (treatment 'noop'): no pages were used and output_url is null."
+          },
+          "compliant": {
+            "type": "boolean",
+            "description": "Present on successfully completed jobs. True when the output fully conforms to PDF/UA-1. False marks a best-effort repair: the document received the best possible fixes but did not fully meet the standard — the output is still downloadable and no pages were charged (credits_used is 0)."
           },
           "output_url": {
             "type": [
@@ -425,6 +438,22 @@
             ],
             "format": "uri",
             "description": "Presigned URL to the remediated PDF (may expire)"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "description": "Present only when status is \"failed\": what went wrong and what to do next"
           },
           "before": {
             "type": "object",
@@ -475,13 +504,97 @@
               "verify_url"
             ],
             "description": "Compliance certificate for the remediated output. Present only when the output passed machine validation (veraPDF) and a certificate was issued."
+          },
+          "compliance": {
+            "type": "object",
+            "properties": {
+              "standard": {
+                "type": "string",
+                "enum": [
+                  "PDF/UA-1"
+                ],
+                "description": "The standard the file was validated against"
+              },
+              "validator": {
+                "type": "string",
+                "description": "Name of the machine validator that produced this verdict"
+              },
+              "validator_version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Version of the validator, when known"
+              },
+              "compliant": {
+                "type": "boolean",
+                "description": "True when the file passed every machine-checkable PDF/UA-1 rule"
+              },
+              "failed_checks": {
+                "type": "integer",
+                "description": "Total number of failed checks (0 when compliant)"
+              },
+              "failed_rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "clause": {
+                      "type": "string",
+                      "description": "Clause of the standard, e.g. \"7.1\""
+                    },
+                    "test_number": {
+                      "type": "integer"
+                    },
+                    "specification": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "failed_checks": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "clause",
+                    "test_number",
+                    "failed_checks"
+                  ]
+                },
+                "description": "Failed rules, most frequent first (at most 200). Empty when compliant."
+              },
+              "report_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Presigned URL (valid for 1 hour) of the full machine-readable validation report (JSON)"
+              }
+            },
+            "required": [
+              "standard",
+              "validator",
+              "validator_version",
+              "compliant",
+              "failed_checks",
+              "failed_rules"
+            ],
+            "description": "Machine validation verdict (PDF/UA-1) of the delivered file. For an already-valid document (treatment 'noop') it describes the uploaded file. Machine checks cover the machine-verifiable part of PDF/UA-1; some requirements (e.g. meaningful alt text) still need human judgement."
+          },
+          "data_region": {
+            "type": "string",
+            "enum": [
+              "eu",
+              "us"
+            ],
+            "description": "Where the document of this job is stored and processed. Set by the data region of the organization at upload time."
           }
         },
         "required": [
           "job_id",
           "status",
           "credits_used",
-          "output_url"
+          "output_url",
+          "data_region"
         ]
       },
       "BalanceResponse": {
@@ -489,15 +602,15 @@
         "properties": {
           "credits": {
             "type": "integer",
-            "description": "Total available credit balance. BREAKING-ish change (multi-org hierarchy): for an API key of a delegated client organization this is the REMAINING delegated allowance, not a bucket sum."
+            "description": "Total pages available, 1 credit = 1 page. BREAKING-ish change (multi-org hierarchy): for an API key of a delegated client organization this is the REMAINING delegated allowance, not a bucket sum."
           },
           "subscription": {
             "type": "integer",
-            "description": "Credits from active subscriptions. For a delegated key this equals `credits` (invariant `subscription + one_time == credits` is preserved)."
+            "description": "Pages from active subscriptions. For a delegated key this equals `credits` (invariant `subscription + one_time == credits` is preserved)."
           },
           "one_time": {
             "type": "integer",
-            "description": "Credits from one-time purchases. Always 0 for a delegated key."
+            "description": "Pages from one-time purchases. Always 0 for a delegated key."
           },
           "delegated": {
             "type": "boolean",
@@ -515,14 +628,55 @@
               "integer",
               "null"
             ],
-            "description": "Per-client credit limit set by the parent organization (delegated keys only). A limit is always required for delegated allowances; treat null defensively as \"limit unknown\"."
+            "description": "Per-client page limit set by the parent organization (delegated keys only). A limit is always required for delegated allowances; treat null defensively as \"limit unknown\"."
           },
           "limit_used": {
             "type": [
               "integer",
               "null"
             ],
-            "description": "Credits already used (consumed + reserved) against the limit in the current period (delegated keys only)."
+            "description": "Pages already used (consumed + reserved) against the limit in the current period (delegated keys only)."
+          },
+          "credits_per_page": {
+            "type": "object",
+            "properties": {
+              "technical": {
+                "type": "integer",
+                "description": "Technical fix of an already tagged PDF"
+              },
+              "full": {
+                "type": "integer",
+                "description": "Full remediation (untagged or scanned PDF)"
+              }
+            },
+            "required": [
+              "technical",
+              "full"
+            ],
+            "description": "How many pages of the balance one document page uses, for estimates. Currently 1 for both. The binding quote is computed per document."
+          },
+          "job_updates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "job_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "job_id",
+                "status"
+              ]
+            },
+            "description": "Jobs of the last 30 days that had failed but have a result now. Fetch it with GET /v1/jobs/{id}/result. Absent when there are none."
           }
         },
         "required": [
@@ -539,7 +693,7 @@
             "items": {
               "$ref": "#/components/schemas/UsageItem"
             },
-            "description": "List of past jobs with credit consumption"
+            "description": "List of past jobs with the pages they used"
           }
         },
         "required": [
@@ -556,7 +710,7 @@
           },
           "credits_used": {
             "type": "integer",
-            "description": "Credits consumed by this job"
+            "description": "Pages used by this job, 1 credit = 1 page"
           },
           "created_at": {
             "type": "string",
@@ -570,7 +724,7 @@
               "full",
               "noop"
             ],
-            "description": "Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant)."
+            "description": "Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant)."
           },
           "org_id": {
             "type": "string",
@@ -683,7 +837,7 @@
       "post": {
         "summary": "Launch PDF processing",
         "operationId": "createJob",
-        "description": "Single call that launches the full remediation pipeline:\ndiagnostics → credit reservation → processing.\nReturns a `job_id` immediately for status polling.",
+        "description": "Single call that launches the full remediation pipeline:\ndiagnostics → page reservation → processing.\nReturns a `job_id` immediately for status polling.",
         "tags": [
           "Jobs"
         ],
@@ -732,7 +886,7 @@
         },
         "responses": {
           "200": {
-            "description": "Document already compliant — no processing started, no credits consumed. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: \"noop\"`, `already_valid: true` and `output_url: null`.",
+            "description": "Document already compliant — no processing started, no pages used. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: \"noop\"`, `already_valid: true` and `output_url: null`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -788,7 +942,7 @@
             }
           },
           "413": {
-            "description": "File exceeds the 300 MB size limit",
+            "description": "File exceeds the 300 MB size limit (`file_too_large`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -798,7 +952,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable request — missing `file`/`r2_ref` field or unparseable body",
+            "description": "Unprocessable request — missing `file`/`r2_ref` field or unparseable body (`validation_failed`), digitally signed PDF without `allow_signed` (`signed_pdf`), password-protected PDF (`encrypted_pdf`), unreadable/corrupt PDF (`invalid_pdf`), or more than 500 pages (`too_many_pages`). These are permanent: do not retry the same file.",
             "content": {
               "application/json": {
                 "schema": {
@@ -955,7 +1109,7 @@
       "get": {
         "operationId": "getJobResult",
         "summary": "Get job result",
-        "description": "Returns the completed job result: output URL, credits consumed,\npre/post remediation diagnostics.",
+        "description": "Returns the completed job result: output URL, pages used,\npre/post remediation diagnostics.",
         "tags": [
           "Jobs"
         ],
@@ -1000,8 +1154,8 @@
     "/v1/balance": {
       "get": {
         "operationId": "getBalance",
-        "summary": "Get credit balance",
-        "description": "Returns the organization's current credit balance with breakdown:\nsubscription credits, one-time purchase credits, and total.",
+        "summary": "Get page balance",
+        "description": "Returns the organization's current page balance with breakdown (1 credit = 1 page):\nsubscription pages, one-time purchase pages, and total.",
         "tags": [
           "Billing"
         ],
@@ -1031,7 +1185,7 @@
       "get": {
         "operationId": "getUsage",
         "summary": "Get usage history",
-        "description": "Returns the list of past jobs with credit consumption and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).",
+        "description": "Returns the list of past jobs with the pages they used and timestamps. With `include=children`, a parent (developer/agency) organization key also receives the jobs of its child organizations, each item annotated with `org_id` and `org_name` (multi-org hierarchy).",
         "tags": [
           "Billing"
         ],

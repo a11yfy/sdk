@@ -10,7 +10,7 @@ from .usage_item import UsageItem
 class UsageResponse(UniversalBaseModel):
     items: typing.List[UsageItem] = pydantic.Field()
     """
-    List of past jobs with credit consumption
+    List of past jobs with the pages they used
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

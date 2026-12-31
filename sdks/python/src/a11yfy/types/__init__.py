@@ -8,6 +8,9 @@ from importlib import import_module
 if typing.TYPE_CHECKING:
     from .api_error import ApiError
     from .balance_response import BalanceResponse
+    from .balance_response_credits_per_page import BalanceResponseCreditsPerPage
+    from .balance_response_job_updates_item import BalanceResponseJobUpdatesItem
+    from .balance_response_job_updates_item_status import BalanceResponseJobUpdatesItemStatus
     from .certificate_info import CertificateInfo
     from .certificate_info_treatment import CertificateInfoTreatment
     from .certificate_list_response import CertificateListResponse
@@ -25,9 +28,15 @@ if typing.TYPE_CHECKING:
     from .job_result_response_after import JobResultResponseAfter
     from .job_result_response_before import JobResultResponseBefore
     from .job_result_response_certificate import JobResultResponseCertificate
+    from .job_result_response_compliance import JobResultResponseCompliance
+    from .job_result_response_compliance_failed_rules_item import JobResultResponseComplianceFailedRulesItem
+    from .job_result_response_compliance_standard import JobResultResponseComplianceStandard
+    from .job_result_response_data_region import JobResultResponseDataRegion
+    from .job_result_response_error import JobResultResponseError
     from .job_result_response_status import JobResultResponseStatus
     from .job_result_response_treatment import JobResultResponseTreatment
     from .job_status_response import JobStatusResponse
+    from .job_status_response_data_region import JobStatusResponseDataRegion
     from .job_status_response_error import JobStatusResponseError
     from .job_status_response_status import JobStatusResponseStatus
     from .usage_item import UsageItem
@@ -36,6 +45,9 @@ if typing.TYPE_CHECKING:
 _dynamic_imports: typing.Dict[str, str] = {
     "ApiError": ".api_error",
     "BalanceResponse": ".balance_response",
+    "BalanceResponseCreditsPerPage": ".balance_response_credits_per_page",
+    "BalanceResponseJobUpdatesItem": ".balance_response_job_updates_item",
+    "BalanceResponseJobUpdatesItemStatus": ".balance_response_job_updates_item_status",
     "CertificateInfo": ".certificate_info",
     "CertificateInfoTreatment": ".certificate_info_treatment",
     "CertificateListResponse": ".certificate_list_response",
@@ -53,9 +65,15 @@ _dynamic_imports: typing.Dict[str, str] = {
     "JobResultResponseAfter": ".job_result_response_after",
     "JobResultResponseBefore": ".job_result_response_before",
     "JobResultResponseCertificate": ".job_result_response_certificate",
+    "JobResultResponseCompliance": ".job_result_response_compliance",
+    "JobResultResponseComplianceFailedRulesItem": ".job_result_response_compliance_failed_rules_item",
+    "JobResultResponseComplianceStandard": ".job_result_response_compliance_standard",
+    "JobResultResponseDataRegion": ".job_result_response_data_region",
+    "JobResultResponseError": ".job_result_response_error",
     "JobResultResponseStatus": ".job_result_response_status",
     "JobResultResponseTreatment": ".job_result_response_treatment",
     "JobStatusResponse": ".job_status_response",
+    "JobStatusResponseDataRegion": ".job_status_response_data_region",
     "JobStatusResponseError": ".job_status_response_error",
     "JobStatusResponseStatus": ".job_status_response_status",
     "UsageItem": ".usage_item",
@@ -88,6 +106,9 @@ def __dir__():
 __all__ = [
     "ApiError",
     "BalanceResponse",
+    "BalanceResponseCreditsPerPage",
+    "BalanceResponseJobUpdatesItem",
+    "BalanceResponseJobUpdatesItemStatus",
     "CertificateInfo",
     "CertificateInfoTreatment",
     "CertificateListResponse",
@@ -105,9 +126,15 @@ __all__ = [
     "JobResultResponseAfter",
     "JobResultResponseBefore",
     "JobResultResponseCertificate",
+    "JobResultResponseCompliance",
+    "JobResultResponseComplianceFailedRulesItem",
+    "JobResultResponseComplianceStandard",
+    "JobResultResponseDataRegion",
+    "JobResultResponseError",
     "JobResultResponseStatus",
     "JobResultResponseTreatment",
     "JobStatusResponse",
+    "JobStatusResponseDataRegion",
     "JobStatusResponseError",
     "JobStatusResponseStatus",
     "UsageItem",

@@ -9,7 +9,7 @@ from ..core.pydantic_utilities import UniversalBaseModel
 class InsufficientCreditsError(UniversalBaseModel):
     code: str = pydantic.Field()
     """
-    Error code: 'insufficient_credits_api' when the organization's credit balance is insufficient, or 'delegated_limit_reached' when the parent-assigned per-client delegated limit is exhausted (the key owner cannot top up in this case — the parent organization controls the limit).
+    Error code: 'insufficient_credits_api' when the organization's page balance is insufficient, or 'delegated_limit_reached' when the parent-assigned per-client delegated limit is exhausted (the key owner cannot top up in this case — the parent organization controls the limit).
     """
 
     message: str = pydantic.Field()
@@ -19,22 +19,22 @@ class InsufficientCreditsError(UniversalBaseModel):
 
     required: int = pydantic.Field()
     """
-    Credits required for the requested operation
+    Pages required for the requested operation
     """
 
     available: int = pydantic.Field()
     """
-    Credits currently available to this key
+    Pages currently available to this key
     """
 
     limit: typing.Optional[int] = pydantic.Field(default=None)
     """
-    The parent-assigned per-client credit limit (delegated_limit_reached only)
+    The parent-assigned per-client page limit (delegated_limit_reached only)
     """
 
     limit_used: typing.Optional[int] = pydantic.Field(default=None)
     """
-    Credits already used (consumed + reserved) against the limit in the current period (delegated_limit_reached only)
+    Pages already used (consumed + reserved) against the limit in the current period (delegated_limit_reached only)
     """
 
     billing_org_name: typing.Optional[str] = pydantic.Field(default=None)

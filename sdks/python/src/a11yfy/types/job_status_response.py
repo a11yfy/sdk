@@ -4,6 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import UniversalBaseModel
+from .job_status_response_data_region import JobStatusResponseDataRegion
 from .job_status_response_error import JobStatusResponseError
 from .job_status_response_status import JobStatusResponseStatus
 
@@ -21,12 +22,17 @@ class JobStatusResponse(UniversalBaseModel):
 
     credits_used: typing.Optional[int] = pydantic.Field(default=None)
     """
-    Credits consumed (null until done)
+    Pages used, 1 credit = 1 page (null until done)
     """
 
     error: typing.Optional[JobStatusResponseError] = pydantic.Field(default=None)
     """
     Error details if status is "failed"
+    """
+
+    data_region: JobStatusResponseDataRegion = pydantic.Field()
+    """
+    Where the document of this job is stored and processed. Set by the data region of the organization at upload time.
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

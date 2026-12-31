@@ -5,20 +5,28 @@ export interface JobResultResponse {
     job_id: string;
     /** Job status. Terminal values: 'done', 'failed', 'partial' (mixed multi-document outcome). */
     status: JobResultResponse.Status;
-    /** Actual credits consumed */
+    /** Pages actually used, 1 credit = 1 page */
     credits_used: number;
-    /** Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
+    /** Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
     treatment?: JobResultResponse.Treatment | undefined;
-    /** Present and true only when the uploaded PDF was already PDF/UA compliant (treatment 'noop'): no credits were consumed and output_url is null. */
+    /** Present and true only when the uploaded PDF was already PDF/UA compliant (treatment 'noop'): no pages were used and output_url is null. */
     already_valid?: boolean | undefined;
+    /** Present on successfully completed jobs. True when the output fully conforms to PDF/UA-1. False marks a best-effort repair: the document received the best possible fixes but did not fully meet the standard — the output is still downloadable and no pages were charged (credits_used is 0). */
+    compliant?: boolean | undefined;
     /** Presigned URL to the remediated PDF (may expire) */
     output_url: string | null;
+    /** Present only when status is "failed": what went wrong and what to do next */
+    error?: JobResultResponse.Error_ | undefined;
     /** Pre-remediation diagnostic summary */
     before?: JobResultResponse.Before | undefined;
     /** Post-remediation diagnostic summary */
     after?: JobResultResponse.After | undefined;
     /** Compliance certificate for the remediated output. Present only when the output passed machine validation (veraPDF) and a certificate was issued. */
     certificate?: JobResultResponse.Certificate | undefined;
+    /** Machine validation verdict (PDF/UA-1) of the delivered file. For an already-valid document (treatment 'noop') it describes the uploaded file. Machine checks cover the machine-verifiable part of PDF/UA-1; some requirements (e.g. meaningful alt text) still need human judgement. */
+    compliance?: JobResultResponse.Compliance | undefined;
+    /** Where the document of this job is stored and processed. Set by the data region of the organization at upload time. */
+    data_region: JobResultResponse.DataRegion;
 }
 
 export namespace JobResultResponse {
@@ -31,13 +39,21 @@ export namespace JobResultResponse {
         Processing: "processing",
     } as const;
     export type Status = (typeof Status)[keyof typeof Status];
-    /** Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
+    /** Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant). */
     export const Treatment = {
         Technical: "technical",
         Full: "full",
         Noop: "noop",
     } as const;
     export type Treatment = (typeof Treatment)[keyof typeof Treatment];
+
+    /**
+     * Present only when status is "failed": what went wrong and what to do next
+     */
+    export interface Error_ {
+        code: string;
+        message: string;
+    }
 
     /**
      * Pre-remediation diagnostic summary
@@ -66,4 +82,51 @@ export namespace JobResultResponse {
         /** Public verification page for this certificate (no auth required) */
         verify_url: string;
     }
+
+    /**
+     * Machine validation verdict (PDF/UA-1) of the delivered file. For an already-valid document (treatment 'noop') it describes the uploaded file. Machine checks cover the machine-verifiable part of PDF/UA-1; some requirements (e.g. meaningful alt text) still need human judgement.
+     */
+    export interface Compliance {
+        /** The standard the file was validated against */
+        standard: Compliance.Standard;
+        /** Name of the machine validator that produced this verdict */
+        validator: string;
+        /** Version of the validator, when known */
+        validator_version: string | null;
+        /** True when the file passed every machine-checkable PDF/UA-1 rule */
+        compliant: boolean;
+        /** Total number of failed checks (0 when compliant) */
+        failed_checks: number;
+        /** Failed rules, most frequent first (at most 200). Empty when compliant. */
+        failed_rules: Compliance.FailedRules.Item[];
+        /** Presigned URL (valid for 1 hour) of the full machine-readable validation report (JSON) */
+        report_url?: string | undefined;
+    }
+
+    export namespace Compliance {
+        /** The standard the file was validated against */
+        export const Standard = {
+            PdfUa1: "PDF/UA-1",
+        } as const;
+        export type Standard = (typeof Standard)[keyof typeof Standard];
+        export type FailedRules = FailedRules.Item[];
+
+        export namespace FailedRules {
+            export interface Item {
+                /** Clause of the standard, e.g. "7.1" */
+                clause: string;
+                test_number: number;
+                specification?: string | undefined;
+                description?: string | undefined;
+                failed_checks: number;
+            }
+        }
+    }
+
+    /** Where the document of this job is stored and processed. Set by the data region of the organization at upload time. */
+    export const DataRegion = {
+        Eu: "eu",
+        Us: "us",
+    } as const;
+    export type DataRegion = (typeof DataRegion)[keyof typeof DataRegion];
 }

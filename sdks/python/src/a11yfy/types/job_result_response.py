@@ -7,6 +7,9 @@ from ..core.pydantic_utilities import UniversalBaseModel
 from .job_result_response_after import JobResultResponseAfter
 from .job_result_response_before import JobResultResponseBefore
 from .job_result_response_certificate import JobResultResponseCertificate
+from .job_result_response_compliance import JobResultResponseCompliance
+from .job_result_response_data_region import JobResultResponseDataRegion
+from .job_result_response_error import JobResultResponseError
 from .job_result_response_status import JobResultResponseStatus
 from .job_result_response_treatment import JobResultResponseTreatment
 
@@ -24,22 +27,32 @@ class JobResultResponse(UniversalBaseModel):
 
     credits_used: int = pydantic.Field()
     """
-    Actual credits consumed
+    Pages actually used, 1 credit = 1 page
     """
 
     treatment: typing.Optional[JobResultResponseTreatment] = pydantic.Field(default=None)
     """
-    Remediation type applied: 'technical' (lower-cost tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant).
+    Remediation type applied: 'technical' (tag-level repair), 'full' (complete rebuild), or 'noop' (document was already compliant).
     """
 
     already_valid: typing.Optional[bool] = pydantic.Field(default=None)
     """
-    Present and true only when the uploaded PDF was already PDF/UA compliant (treatment 'noop'): no credits were consumed and output_url is null.
+    Present and true only when the uploaded PDF was already PDF/UA compliant (treatment 'noop'): no pages were used and output_url is null.
+    """
+
+    compliant: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Present on successfully completed jobs. True when the output fully conforms to PDF/UA-1. False marks a best-effort repair: the document received the best possible fixes but did not fully meet the standard — the output is still downloadable and no pages were charged (credits_used is 0).
     """
 
     output_url: typing.Optional[str] = pydantic.Field(default=None)
     """
     Presigned URL to the remediated PDF (may expire)
+    """
+
+    error: typing.Optional[JobResultResponseError] = pydantic.Field(default=None)
+    """
+    Present only when status is "failed": what went wrong and what to do next
     """
 
     before: typing.Optional[JobResultResponseBefore] = pydantic.Field(default=None)
@@ -55,6 +68,16 @@ class JobResultResponse(UniversalBaseModel):
     certificate: typing.Optional[JobResultResponseCertificate] = pydantic.Field(default=None)
     """
     Compliance certificate for the remediated output. Present only when the output passed machine validation (veraPDF) and a certificate was issued.
+    """
+
+    compliance: typing.Optional[JobResultResponseCompliance] = pydantic.Field(default=None)
+    """
+    Machine validation verdict (PDF/UA-1) of the delivered file. For an already-valid document (treatment 'noop') it describes the uploaded file. Machine checks cover the machine-verifiable part of PDF/UA-1; some requirements (e.g. meaningful alt text) still need human judgement.
+    """
+
+    data_region: JobResultResponseDataRegion = pydantic.Field()
+    """
+    Where the document of this job is stored and processed. Set by the data region of the organization at upload time.
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

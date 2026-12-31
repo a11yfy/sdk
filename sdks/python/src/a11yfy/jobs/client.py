@@ -87,7 +87,7 @@ class JobsClient:
     ) -> JobAlreadyValidResponse:
         """
         Single call that launches the full remediation pipeline:
-        diagnostics → credit reservation → processing.
+        diagnostics → page reservation → processing.
         Returns a `job_id` immediately for status polling.
 
         Parameters
@@ -107,7 +107,7 @@ class JobsClient:
         Returns
         -------
         JobAlreadyValidResponse
-            Document already compliant — no processing started, no credits consumed. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
+            Document already compliant — no processing started, no pages used. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
 
         Examples
         --------
@@ -159,7 +159,7 @@ class JobsClient:
 
     def get_job_result(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> JobResultResponse:
         """
-        Returns the completed job result: output URL, credits consumed,
+        Returns the completed job result: output URL, pages used,
         pre/post remediation diagnostics.
 
         Parameters
@@ -269,7 +269,7 @@ class AsyncJobsClient:
     ) -> JobAlreadyValidResponse:
         """
         Single call that launches the full remediation pipeline:
-        diagnostics → credit reservation → processing.
+        diagnostics → page reservation → processing.
         Returns a `job_id` immediately for status polling.
 
         Parameters
@@ -289,7 +289,7 @@ class AsyncJobsClient:
         Returns
         -------
         JobAlreadyValidResponse
-            Document already compliant — no processing started, no credits consumed. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
+            Document already compliant — no processing started, no pages used. The job is created in terminal `done` state; `GET /v1/jobs/{id}/result` returns `treatment: "noop"`, `already_valid: true` and `output_url: null`.
 
         Examples
         --------
@@ -359,7 +359,7 @@ class AsyncJobsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> JobResultResponse:
         """
-        Returns the completed job result: output URL, credits consumed,
+        Returns the completed job result: output URL, pages used,
         pre/post remediation diagnostics.
 
         Parameters
